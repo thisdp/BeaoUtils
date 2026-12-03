@@ -5,8 +5,12 @@ static bool safeStrtol(const String& s, long& out, int base = 10) {
     if (s.length() == 0) return false;
     char* endptr = nullptr;
     const char* cstr = s.c_str();
+    // 0x/0X 前缀 → 十六进制；否则沿用传入 base（默认十进制）。
+    // ★ 不用 base 0 自动识别：会把 "010" 当八进制，破坏既有十进制语义。
+    int b = base;
+    if (s.length() >= 2 && cstr[0] == '0' && (cstr[1] == 'x' || cstr[1] == 'X')) b = 16;
     errno = 0;  // 必须清零！
-    long val = strtol(cstr, &endptr, base);
+    long val = strtol(cstr, &endptr, b);
     if (errno == ERANGE || endptr == cstr || *endptr != '\0') return false;
     out = val;
     return true;
@@ -17,8 +21,12 @@ static bool safeStrtoul(const String& s, unsigned long& out, int base = 10) {
     if (s.length() == 0) return false;
     char* endptr = nullptr;
     const char* cstr = s.c_str();
+    // 0x/0X 前缀 → 十六进制；否则沿用传入 base（默认十进制）。
+    // ★ 不用 base 0 自动识别：会把 "010" 当八进制，破坏既有十进制语义。
+    int b = base;
+    if (s.length() >= 2 && cstr[0] == '0' && (cstr[1] == 'x' || cstr[1] == 'X')) b = 16;
     errno = 0;
-    unsigned long val = strtoul(cstr, &endptr, base);
+    unsigned long val = strtoul(cstr, &endptr, b);
     if (errno == ERANGE || endptr == cstr || *endptr != '\0') return false;
     out = val;
     return true;
